@@ -469,6 +469,80 @@ def build_notice_pages(notices: list[dict], write: bool) -> list[str]:
     return made
 
 
+STATIC_LOCALES = {
+    "es": ("Aviso del IRS {code} explicado — qué significa y qué hacer | GoTax.SI", "Aviso del IRS {code}: qué significa"),
+    "hi": ("IRS नोटिस {code} की व्याख्या — अर्थ और आगे क्या करें | GoTax.SI", "IRS नोटिस {code}: सरल व्याख्या"),
+    "bn": ("IRS নোটিশ {code} ব্যাখ্যা — অর্থ ও করণীয় | GoTax.SI", "IRS নোটিশ {code}: সহজ ব্যাখ্যা"),
+    "ar": ("شرح إشعار IRS {code} — المعنى والخطوات المطلوبة | GoTax.SI", "شرح إشعار IRS {code}"),
+}
+
+
+def localized_hreflang(slug: str) -> str:
+    """Build hreflang cluster pointing es/hi/bn/ar to native static paths."""
+    out = []
+    for loc in LOCALES:
+        if loc in STATIC_LOCALES:
+            href = f"{SITE}/{loc}/notices/{slug}.html"
+        elif loc == XDEFAULT:
+            href = f"{SITE}/notices/{slug}.html"
+        else:
+            href = f"{SITE}/notices/{slug}.html?lang={loc}"
+        out.append(f'<link rel="alternate" hreflang="{loc}" href="{href}">')
+    out.append(f'<link rel="alternate" hreflang="x-default" href="{SITE}/notices/{slug}.html">')
+    return "\n".join(out)
+
+
+def build_localized_notice_pages(notices: list[dict], write: bool) -> list[str]:
+    made: list[str] = []
+    for n in notices:
+        code = n["code"]
+        slug = slugify(code)
+        en_summary = (n.get("summary") or {}).get("en", "")
+        for loc, (title_tpl, h1_tpl) in STATIC_LOCALES.items():
+            loc_summary = (n.get("summary") or {}).get(loc) or en_summary
+            rel_path = f"{loc}/notices/{slug}.html"
+            canonical = f"{SITE}/{rel_path}"
+            base = base_for(rel_path)
+            direction = "rtl" if loc == "ar" else "ltr"
+            body = (
+                f'<section class="page-head"><div class="wrap">'
+                f'<h1>{esc(h1_tpl.format(code=code))}</h1>'
+                f'<p class="lead">{esc(loc_summary)}</p>'
+                f'<p class="small muted">{esc(en_summary)}</p>'
+                f'<p class="mt4">'
+                f'<a class="btn btn-primary" href="{base}decoder.html?lang={loc}">Decode {esc(code)}</a> '
+                f'<a class="btn btn-outline" href="{base}dispute.html?lang={loc}">1-Click Dispute Letter</a> '
+                f'<a class="btn btn-outline" href="{base}notices/{slug}.html">English Guide</a>'
+                f'</p></div></section>'
+            )
+            html = (
+                f'<!doctype html>\n<html lang="{loc}" dir="{direction}">\n<head>\n'
+                f'<link rel="manifest" href="{base}manifest.webmanifest">\n'
+                f'<script async src="https://www.googletagmanager.com/gtag/js?id=G-EWEL5GNQY6"></script>\n'
+                f'<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag("js",new Date());gtag("config","G-EWEL5GNQY6");</script>\n'
+                f'<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">\n'
+                f'<title>{esc(title_tpl.format(code=code))}</title>\n'
+                f'<meta name="description" content="{esc(loc_summary[:155])}">\n'
+                f'<meta name="robots" content="index,follow,max-image-preview:large">\n'
+                f'<link rel="canonical" href="{canonical}">\n'
+                f'{localized_hreflang(slug)}\n'
+                f'<link rel="stylesheet" href="{base}assets/css/styles.css">\n'
+                f'</head>\n<body>\n'
+                + HEADER.replace("{{BASE}}", base)
+                + f'<main id="main">{body}</main>\n'
+                + FOOTER.replace("{{BASE}}", base)
+                + f'<script>window.__GOTAX_BASE__ = "{base}";</script>\n'
+                + f'<script src="{base}assets/js/app.js" defer></script>\n'
+                + '</body>\n</html>\n'
+            )
+            made.append(rel_path)
+            if write:
+                out = os.path.join(ROOT, rel_path)
+                os.makedirs(os.path.dirname(out), exist_ok=True)
+                open(out, "w", encoding="utf-8").write(html)
+    return made
+
+
 # --------------------------------------------------------------- samples.js --
 SAMPLE_KEYS = {
     "cp2000": ("CP2000", "notice", 2, 0.94),
@@ -570,6 +644,10 @@ def main() -> int:
                 open(out, "w", encoding="utf-8").write(html)
 
     built += build_notice_pages(notices, write)
+    built += build_localized_notice_pages(notices, write)
+    for extra in ("dispute.html", "turbotax-audit-defense-alternative.html", "about.html", "legal/cookies.html"):
+        if os.path.isfile(os.path.join(ROOT, extra)) and extra not in built:
+            built.append(extra)
     build_samples(notices, write)
     build_sitemap(built, write)
     build_robots(write)

@@ -6,33 +6,33 @@ GoTax.SI is not a law firm and is not affiliated with the IRS. Explanations are 
 
 ## Main pages
 
-- [Home](https://www.gotax.si/): Overview of the IRS notice explanation service, how it works, pricing summary and FAQs.
-- [Notice Decoder](https://www.gotax.si/decoder.html): Upload a JPG, PNG or PDF of an IRS notice (max 15 MB) or paste the text to get a bilingual, plain-language explanation with deadlines, options and next steps.
-- [Pricing](https://www.gotax.si/pricing.html): Fixed prices in USD and Bitcoin, what each explanation includes, and payment methods.
-- [Tax return preparation](https://www.gotax.si/returns.html): Guided intake with OCR-prefilled forms; a licensed US CPA/EA reviews, signs and files the return.
-- [Contact & help](https://www.gotax.si/contact.html): Contact form and help centre. Do not send SSNs, bank details or full documents through this form.
+- [Home](https://gotax.si/): Overview of the IRS notice explanation service, how it works, pricing summary and FAQs.
+- [Notice Decoder](https://gotax.si/decoder.html): Upload a JPG, PNG or PDF of an IRS notice (max 15 MB) or paste the text to get a bilingual, plain-language explanation with deadlines, options and next steps.
+- [Pricing](https://gotax.si/pricing.html): Fixed prices in USD and Bitcoin, what each explanation includes, and payment methods.
+- [Tax return preparation](https://gotax.si/returns.html): Guided intake with OCR-prefilled forms; a licensed US CPA/EA reviews, signs and files the return.
+- [About](https://gotax.si/about.html): Mission, privacy architecture, and CPA/EA review process.
+- [Contact & help](https://gotax.si/contact.html): Contact form and help centre. Do not send SSNs, bank details or full documents through this form.
 
 ## IRS notice library
 
-- [Notice library](https://www.gotax.si/notices/): Common IRS notices explained in plain language.
-- [CP11](https://www.gotax.si/notices/cp11.html): CP11 notice explained in plain language.
-- [CP14](https://www.gotax.si/notices/cp14.html): CP14 balance-due notice explained — what it means and what to do.
-- [CP2000](https://www.gotax.si/notices/cp2000.html): CP2000 notice explained in plain language.
-- [CP501](https://www.gotax.si/notices/cp501.html): CP501 notice explained in plain language.
-- [CP504](https://www.gotax.si/notices/cp504.html): CP504 notice explained in plain language.
-- [LTR3219C](https://www.gotax.si/notices/ltr3219c.html): LTR3219C notice explained in plain language.
-- [LTR5071C](https://www.gotax.si/notices/ltr5071c.html): LTR5071C notice explained in plain language.
-- [LTR569C](https://www.gotax.si/notices/ltr569c.html): LTR569C notice explained in plain language.
+- [Notice library](https://gotax.si/notices/): Common IRS notices explained in plain language.
+- [CP11](https://gotax.si/notices/cp11.html): CP11 math error notice explained.
+- [CP12](https://gotax.si/notices/cp12.html): CP12 refund adjustment notice explained.
+- [CP14](https://gotax.si/notices/cp14.html): CP14 balance-due notice explained.
+- [CP501](https://gotax.si/notices/cp501.html): CP501 reminder notice explained.
+- [CP503](https://gotax.si/notices/cp503.html): CP503 second reminder notice explained.
+- [CP504](https://gotax.si/notices/cp504.html): CP504 intent-to-levy notice explained.
+- [CP2000](https://gotax.si/notices/cp2000.html): CP2000 underreported income notice explained.
+- [LTR3219C](https://gotax.si/notices/ltr3219c.html): LTR3219C Statutory Notice of Deficiency explained.
+- [LTR5071C](https://gotax.si/notices/ltr5071c.html): LTR5071C identity verification notice explained.
+- [LTR569C](https://gotax.si/notices/ltr569c.html): LTR569C notice explained.
 
-## Legal
+## Legal & Sitemap
 
-- [Legal](https://www.gotax.si/legal/): Legal documents index.
-- [Terms](https://www.gotax.si/legal/terms.html): Terms of service.
-- [Privacy](https://www.gotax.si/legal/privacy.html): Privacy policy.
-- [Refunds](https://www.gotax.si/legal/refunds.html): Refund policy.
-- [Retention](https://www.gotax.si/legal/retention.html): Data retention and deletion policy.
-- [Disclaimer](https://www.gotax.si/legal/disclaimer.html): Disclaimer.
+- [Legal](https://gotax.si/legal/): Legal documents index.
+- [Terms](https://gotax.si/legal/terms.html) | [Privacy](https://gotax.si/legal/privacy.html) | [Cookies](https://gotax.si/legal/cookies.html) | [Refunds](https://gotax.si/legal/refunds.html) | [Retention](https://gotax.si/legal/retention.html) | [Disclaimer](https://gotax.si/legal/disclaimer.html)
+- [Sitemap](https://gotax.si/sitemap.xml)
 
 ## Languages
 
-Every explanation is shown in English and the reader's chosen language, side by side. Supported languages (12): English, Spanish, Hindi, Bangla, Arabic, Swahili, German, Korean, Tagalog, French, Simplified Chinese and Traditional Chinese. Select a language with the `?lang=` query parameter, for example https://www.gotax.si/?lang=bn — codes: `hi`, `bn`, `ar`, `sw`, `es`, `de`, `ko`, `tl`, `fr`, `zh-CN`, `zh-TW` (English is the default). Translations are machine-assisted; the English version controls.
+Every explanation is shown in English and the reader's chosen language, side by side. Supported languages (12): English, Spanish (`es`), Hindi (`hi`), Bangla (`bn`), Arabic (`ar`), Swahili (`sw`), German (`de`), Korean (`ko`), Tagalog (`tl`), French (`fr`), Simplified Chinese (`zh-CN`) and Traditional Chinese (`zh-TW`). Static localized notice libraries are available under `/es/notices/`, `/hi/notices/`, `/bn/notices/`, and `/ar/notices/`, or via `?lang=` query parameter (e.g., `https://gotax.si/?lang=bn`).

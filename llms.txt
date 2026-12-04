@@ -13,6 +13,12 @@ GoTax.SI is not a law firm and is not affiliated with the IRS. Explanations are 
 - [About](https://gotax.si/about.html): Mission, privacy architecture, and CPA/EA review process.
 - [Contact & help](https://gotax.si/contact.html): Contact form and help centre. Do not send SSNs, bank details or full documents through this form.
 
+## Cross-Border Partner Tools
+
+- [VATX.BD Custom Duty & TTI Calculator](https://vatx.bd/tools/customs-duty-calculator/): Cascading Bangladesh Custom Duty (CD, RD, SD, VAT, AIT, AT) and currency converter.
+- [TaxCalculator.BD HS Tariff Calculator](https://taxcalculator.bd/): HS code lookup and bulk CSV tariff duty calculator.
+- [PSR.BD Import AIT Credit Calculator](https://psr.bd/calculators?tab=customs): Income tax credit calculator for import AIT and Advance Tax.
+
 ## IRS notice library
 
 - [Notice library](https://gotax.si/notices/): Common IRS notices explained in plain language.

@@ -169,10 +169,43 @@ def jsonld(kind: str, meta: dict) -> str:
         blocks.append({"@context": "https://schema.org", "@type": "CollectionPage",
                        "name": meta.get("title", ""), "description": meta.get("description", ""),
                        "url": meta.get("canonical", "")})
+    if meta.get("notice_faq"):
+        nf = meta["notice_faq"]
+        blocks.append({
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "headline": meta.get("title", ""),
+            "description": meta.get("description", ""),
+            "mainEntityOfPage": meta.get("canonical", ""),
+            "publisher": {"@type": "Organization", "name": "GoTax.SI", "url": SITE + "/"},
+        })
+        blocks.append({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
+                {"@type": "ListItem", "position": 2, "name": "IRS Notices", "item": SITE + "/notices/"},
+                {"@type": "ListItem", "position": 3, "name": nf["code"], "item": meta.get("canonical", "")},
+            ],
+        })
+        blocks.append({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": q,
+                    "acceptedAnswer": {"@type": "Answer", "text": a},
+                }
+                for q, a in nf["qas"]
+            ],
+        })
     if not blocks:
         return ""
-    return '<script type="application/ld+json">\n' + \
-        "\n</script>\n".join(json.dumps(b, ensure_ascii=False, indent=2) for b in blocks) + "\n</script>"
+    return "\n".join(
+        f'<script type="application/ld+json">\n{json.dumps(b, ensure_ascii=False, indent=2)}\n</script>'
+        for b in blocks
+    )
 
 
 _EN_DICT: dict | None = None
@@ -434,6 +467,56 @@ def build_notice_pages(notices: list[dict], write: bool) -> list[str]:
                               " ".join(f'<span class="pill pill-danger">{esc(en_value("risk." + t) or t)}</span>'
                                        for t in risk_tags) + '</p>')
 
+        escalation_html = ""
+        if code in ("CP14", "CP501", "CP503", "CP504", "LTR3219C"):
+            steps = [
+                ("CP14", "Initial Balance Due"),
+                ("CP501", "1st Reminder"),
+                ("CP503", "2nd Reminder"),
+                ("CP504", "Intent to Levy"),
+                ("LTR3219C", "Notice of Deficiency"),
+            ]
+            step_pills = " &rarr; ".join(
+                f'<strong>{c} ({lbl})</strong>' if c == code
+                else f'<a href="{{{{BASE}}}}notices/{slugify(c)}.html">{c} ({lbl})</a>'
+                for c, lbl in steps
+            )
+            escalation_html = (
+                f'<section class="section"><div class="wrap"><div class="card" style="padding:1.35rem;">'
+                f'<h3>IRS Collection Escalation Timeline</h3>'
+                f'<p class="small" style="margin-top:0.5rem;">{step_pills}</p>'
+                f'</div></div></section>'
+            )
+
+        cp501_helper = ""
+        if code == "CP501":
+            cp501_helper = """<section class="section" aria-label="Interactive CP501 Response Helper">
+  <div class="wrap"><div class="card" style="padding:1.5rem;">
+    <h3>Interactive CP501 Response Helper — Choose Your Situation</h3>
+    <p class="small muted">Select what applies to your IRS CP501 notice for immediate next steps:</p>
+    <div class="btn-row" style="margin-top:0.75rem;display:flex;flex-wrap:wrap;gap:0.6rem;">
+      <button type="button" class="btn btn-ghost" onclick="cp501Guide('paid')">I Already Paid This Balance</button>
+      <button type="button" class="btn btn-mint" onclick="cp501Guide('plan')">I Need an IRS Payment Plan</button>
+      <button type="button" class="btn btn-ghost" onclick="cp501Guide('disagree')">I Disagree With the Amount</button>
+    </div>
+    <div id="cp501Out" class="small" style="margin-top:0.9rem;padding:0.9rem;border-radius:10px;background:#f8fafc;display:none;"></div>
+    <p class="tiny muted" style="margin-top:0.85rem;">Read CP501 in: <a href="{{BASE}}es/notices/cp501.html">Español</a> &middot; <a href="{{BASE}}hi/notices/cp501.html">हिन्दी</a> &middot; <a href="{{BASE}}bn/notices/cp501.html">বাংলা</a> &middot; <a href="{{BASE}}ar/notices/cp501.html">العربية</a></p>
+  </div></div>
+</section>
+<script>
+function cp501Guide(mode){
+  var el=document.getElementById('cp501Out');
+  el.style.display='block';
+  if(mode==='paid'){
+    el.innerHTML='<strong>If you already paid:</strong> Gather your bank/card confirmation or IRS Direct Pay receipt. If payment cleared within the last 21 days, it may have crossed in the mail; otherwise call the number on your CP501 notice or <a href="{{BASE}}decoder.html">decode your notice</a> to draft a payment-proof reply.';
+  }else if(mode==='plan'){
+    el.innerHTML='<strong>If you need more time:</strong> Responding before the CP501 deadline helps avoid escalation to CP503 and CP504 (Intent to Levy). You can request a Short-Term Payment Plan or Online Installment Agreement (Form 9465). <a href="{{BASE}}decoder.html">Upload your CP501</a> to get a tailored action checklist.';
+  }else{
+    el.innerHTML='<strong>If you disagree:</strong> Do not ignore CP501. Compare the IRS figures against your filed return and transcripts, gather supporting documents, and <a href="{{BASE}}decoder.html">generate a CPA/EA-reviewed response letter</a> before the deadline.';
+  }
+}
+</script>"""
+
         body = NOTICE_TEMPLATE.format(
             code=esc(code),
             title=esc(n.get("title", code)),
@@ -450,14 +533,39 @@ def build_notice_pages(notices: list[dict], write: bool) -> list[str]:
             risk_tags=risk_tags_html,
             sample_key=code,
         )
+        body = body.replace("</main>", f"{escalation_html}\n{cp501_helper}\n</main>")
+
+        deadline_txt = n.get("typicalDeadline", "the date printed on your notice")
+        if code == "CP501":
+            page_title = "IRS Notice CP501 Explained (2026): Deadline, Payment Plan & How to Respond | GoTax.SI"
+            page_desc = (
+                "Received IRS Notice CP501? Learn what this first balance-due reminder means, your deadline before "
+                "CP503/CP504 levy, payment plan & dispute options, and decode it in 12 languages."
+            )
+            qas = [
+                ("What is IRS Notice CP501?", summary),
+                ("How long do I have to respond to IRS CP501 before CP503?", f"Typical deadline: {deadline_txt}. Responding before then helps prevent escalation to CP503 and CP504 (Intent to Levy)."),
+                ("Does IRS CP501 mean a levy or wage garnishment is happening right now?", "No. CP501 is a first reminder notice, not a final levy notice. However, ignoring it leads to CP503 and CP504."),
+                ("What if I already paid or disagree with my CP501 balance?", "Gather proof of payment or supporting tax documents and respond in writing or via the IRS phone number on your letter before the due date."),
+            ]
+        else:
+            page_title = f"IRS Notice {code} Explained (2026) — Meaning, Deadline & Next Steps | GoTax.SI"
+            raw_desc = f"{summary} Understand your IRS {code} notice deadline, payment or dispute options, and decode it in 12 languages."
+            page_desc = (raw_desc[:157] + "...") if len(raw_desc) > 160 else raw_desc
+            qas = [
+                (f"What does IRS Notice {code} mean?", summary),
+                (f"What is the deadline to respond to IRS {code}?", deadline_txt),
+                (f"How can I respond to IRS Notice {code}?", "Upload or paste your notice in GoTax.SI Notice Decoder to get a plain-language 12-language explanation, deadline checklist, and CPA/EA-reviewed draft reply."),
+            ]
 
         meta = {
-            "title": f"{code} notice explained — what it means and what to do | GoTax.SI",
-            "description": (summary[:155] + "…") if len(summary) > 155 else summary,
+            "title": page_title,
+            "description": page_desc,
             "path": path,
             "slug": "notice-" + slug,
             "canonical": SITE + "/" + path,
             "jsonld": "collection",
+            "notice_faq": {"code": code, "qas": qas},
             "scripts": "assets/js/notice-page.js",
         }
         html = render(meta, body, path)

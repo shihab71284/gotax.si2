@@ -946,3 +946,19 @@ a.legal-link:hover{border-color:var(--brand-500);box-shadow:var(--shadow-2)}
 /* related-notice chip without a page (never a dead link) */
 .rel-card.static{cursor:default;text-decoration:none;color:inherit;pointer-events:auto}
 .rel-card.static:hover{transform:none;box-shadow:var(--shadow-1);border-color:var(--line)}
+
+/* outlook polish: tabular financial figures + hero panel depth + mobile sticky CTA */
+.hp-fields .v, .price, .btc-amt, .usd-amt { font-variant-numeric: tabular-nums; }
+.hero-panel { box-shadow: var(--shadow-3); border: 1px solid var(--line); transition: transform .2s ease, box-shadow .2s ease; }
+.hero-panel:hover { transform: translateY(-2px); }
+.mobile-sticky-cta { display: none; }
+@media (max-width: 767px) {
+  .mobile-sticky-cta {
+    display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+    background: rgba(255,255,255,.94); backdrop-filter: blur(12px);
+    border-top: 1px solid var(--line); padding: .65rem 1rem;
+    box-shadow: 0 -8px 24px rgba(6,32,43,.08);
+  }
+  body.page-home { padding-bottom: 4.5rem; }
+}

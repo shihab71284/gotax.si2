@@ -121,8 +121,31 @@
     document.head.appendChild(s);
   };
 
+  /* ---- script fonts, loaded only for languages that need them ----
+     The head loads just Sora + Inter; Noto script families are fetched
+     on demand so English pages do not pay for eight font families. */
+  var SCRIPT_FONTS = {
+    'hi': 'Noto+Sans+Devanagari:wght@400;600;700',
+    'bn': 'Noto+Sans+Bengali:wght@400;600;700',
+    'ar': 'Noto+Sans+Arabic:wght@400;600;700',
+    'ko': 'Noto+Sans+KR:wght@400;600;700',
+    'zh-CN': 'Noto+Sans+SC:wght@400;600;700',
+    'zh-TW': 'Noto+Sans+TC:wght@400;600;700'
+  };
+  function ensureScriptFont(code) {
+    var family = SCRIPT_FONTS[code];
+    if (!family) return;
+    if (document.querySelector('link[data-gotax-script-font="' + code + '"]')) return;
+    var link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = 'https://fonts.googleapis.com/css2?family=' + family + '&display=swap';
+    link.setAttribute('data-gotax-script-font', code);
+    document.head.appendChild(link);
+  }
+
   /* ---- document language / direction ---- */
   I.applyDocument = function () {
+    ensureScriptFont(I.current);
     var m = I.meta(I.current) || { code: 'en', dir: 'ltr' };
     var el = document.documentElement;
     el.setAttribute('lang', m.code);

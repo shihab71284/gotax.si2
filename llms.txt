@@ -27,6 +27,13 @@ GoTax.SI is not a law firm and is not affiliated with the IRS. Explanations are 
 - [CP12](https://gotax.si/notices/cp12.html): CP12 math-error / refund adjustment notice explained.
 - [CP503](https://gotax.si/notices/cp503.html): CP503 second balance-due reminder explained.
 
+### Notice cluster map (grouped by situation)
+- Balance due & reminders: [CP14](https://gotax.si/notices/cp14.html) → [CP501](https://gotax.si/notices/cp501.html) → [CP503](https://gotax.si/notices/cp503.html) → [CP504](https://gotax.si/notices/cp504.html) if unpaid.
+- Levy / final-stage collection: [CP504](https://gotax.si/notices/cp504.html), [LTR3219C](https://gotax.si/notices/ltr3219c.html) (letter about a possible levy and hearing rights — check the exact wording on your letter).
+- Proposed change & audit/examination: [CP2000](https://gotax.si/notices/cp2000.html), [LTR569C](https://gotax.si/notices/ltr569c.html).
+- Identity verification, refund & other: [LTR5071C](https://gotax.si/notices/ltr5071c.html), [CP11](https://gotax.si/notices/cp11.html), [CP12](https://gotax.si/notices/cp12.html).
+- Before paying any notice: match notice number/tax year/amount, check for prior payment or response, note the deadline printed on your notice, and pay only through official IRS channels.
+
 ## About the operator
 
 - Founder: S M Sihabul Islam, 114, Alkaran, GPO, Kotowali, Chittagong, 4000; phone +8801578-367800.
